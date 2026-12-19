@@ -15,6 +15,7 @@ from pages.base_page import BasePage
 
 class LibraryPage(BasePage):
     SETTINGS_ICON = "settings_icon"
+    FAVORITES_ICON = "favorites_icon"
     NOW_PLAYING_TEXT = "now_playing_text"
     ELAPSED_TIME_TEXT = "elapsed_time_text"
     SEEK_BAR = "seek_bar"
@@ -39,6 +40,12 @@ class LibraryPage(BasePage):
 
     def open_settings(self) -> None:
         self.driver_wrapper.tap(self.SETTINGS_ICON)
+
+    def open_favorites(self) -> None:
+        self.driver_wrapper.tap(self.FAVORITES_ICON)
+
+    def long_press_folder(self, folder_name: str, hold_seconds: float = 1.0) -> None:
+        self.driver_wrapper.press_and_hold(self.folder_tag(folder_name), hold_seconds)
 
     def tap_seek_bar_at_fraction(self, fraction: float) -> None:
         self.driver_wrapper.tap_horizontal_fraction(self.SEEK_BAR, fraction)

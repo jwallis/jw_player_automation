@@ -122,6 +122,13 @@ class PlaybackService:
         if elapsed <= 0:
             raise ValidationError(f"Expected elapsed time to have advanced past 0s, but got {elapsed}s")
 
+    def validate_elapsed_time_at_least(self, expected_minimum_seconds: int) -> None:
+        elapsed = self.get_elapsed_seconds()
+        if elapsed < expected_minimum_seconds:
+            raise ValidationError(
+                f"Expected elapsed time of at least {expected_minimum_seconds}s, but got {elapsed}s"
+            )
+
     def validate_elapsed_time_within(self, expected_seconds: int, tolerance_seconds: int = 3) -> None:
         elapsed = self.get_elapsed_seconds()
         if abs(elapsed - expected_seconds) > tolerance_seconds:

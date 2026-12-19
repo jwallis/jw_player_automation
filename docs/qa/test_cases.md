@@ -827,3 +827,145 @@ TC IDs below reference files from this tree by name.
     Expected: The same button now exposes accessibility id "Pause white
     noise" instead of "Play white noise".
 ---
+
+## Epic: Favorites
+
+---
+### PLAYER_TC-054: Long-pressing a folder adds it to the favorites list, without duplicating on a repeat long-press
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_d/ (empty folder, no subfolders or files)
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_d".
+ 2. Long-press "genre_d" again.
+ 3. Tap the favorites (star) icon.
+    Expected: Favorites list shows exactly one entry, "genre_d
+    (device_farm_extra_data)" - not two.
+---
+### PLAYER_TC-055: Long-pressing a folder shows an "Added to favorites" toast, using the same mechanism as "added to queue"
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** Low
+**Automatable (Appium):** No (verifying a transient system Toast overlay -
+                       rendered outside the app's own Compose tree and
+                       auto-dismissed after ~2s - is flaky/opaque to
+                       automate reliably in practice, same reasoning as the
+                       system notification panel cases above)
+**Test Data:** Root/genre_d/
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_d".
+    Expected: A brief toast reading "Added to favorites" appears near the
+    bottom of the screen, matching the look, position, and duration of the
+    existing "Added to queue" toast.
+ 2. Long-press "genre_d" again (already favorited).
+    Expected: No toast appears the second time.
+---
+### PLAYER_TC-056: Tapping the favorites (star) icon next to Settings opens the favorites list
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_d/
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_d" to favorite it.
+ 2. Tap the star-outline icon in the top-right corner, directly left of the
+    settings gear icon.
+    Expected: The favorites list screen opens and shows "genre_d
+    (device_farm_extra_data)".
+---
+### PLAYER_TC-057: Empty favorites list shows the "tap and hold" placeholder message
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** Medium
+**Automatable (Appium):** Yes
+**Test Data:** Fresh app install / cleared app data (nothing favorited yet)
+**Steps:**
+ 1. Tap the favorites icon with no favorites saved.
+    Expected: Screen shows the text "Tap and hold a folder to add to
+    favorites" instead of a list.
+---
+### PLAYER_TC-058: Favorites list entries show as "<folder name> (<parent folder name>)", sorted alphabetically by folder name
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** Medium
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_d/, Root/genre_e/ (both empty folders directly
+           under the root)
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_e", then long-press "genre_d"
+    (favorited in reverse alphabetical order).
+ 2. Tap the favorites icon.
+    Expected: Favorites list shows "genre_d (device_farm_extra_data)" above
+    "genre_e (device_farm_extra_data)" - alphabetical by folder name, not
+    the order they were added.
+---
+### PLAYER_TC-059: Favorite entry text is clipped rather than wrapped when it overflows the screen width
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** Low
+**Automatable (Appium):** No (verifying clipped-not-wrapped text rendering
+                       needs visual/layout comparison beyond standard
+                       element-text assertions, same reasoning as the
+                       marquee-scroll case above; current fixture data has
+                       no folder/parent name combination long enough to
+                       naturally overflow the screen)
+**Test Data:** A favorited folder whose "<folder name> (<parent folder
+           name>)" label is wider than the screen
+**Steps:**
+ 1. Favorite a folder whose combined name/parent label overflows the
+    screen width, then open the favorites list.
+    Expected: The entry's text is cut off at the screen edge on a single
+    line - it does not wrap onto a second line.
+---
+### PLAYER_TC-060: Tapping a favorite with playable files navigates to it, plays its first file, and clears the current queue
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/ (song_a.mp3, song_b.mp3)
+**Steps:**
+ 1. Play song_b.mp3 directly (Root/genre_c/artist_a/song_b.mp3), the second
+    of the two files in that folder.
+ 2. Navigate back up to Root/genre_c/ and long-press "artist_a" to favorite
+    it, then open the favorites list.
+ 3. Tap "artist_a (genre_c)".
+    Expected: App navigates to Root/genre_c/artist_a/ and starts playing
+    song_a.mp3 (the folder's first file) from 0:00 - not resuming
+    song_b.mp3 where playback was left - confirming the previous queue was
+    replaced.
+ 4. Tap "next".
+    Expected: Playback advances to song_b.mp3, confirming the new queue
+    correctly contains both of this folder's files.
+---
+### PLAYER_TC-061: Tapping a favorite with no playable files just navigates there, without starting or stopping playback
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** Medium
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/song_a.mp3; Root/genre_d/ (empty folder)
+**Steps:**
+ 1. Play song_a.mp3 and let it begin advancing.
+ 2. Navigate back up to Root/ and long-press "genre_d" to favorite it, then
+    open the favorites list.
+ 3. Tap "genre_d (device_farm_extra_data)".
+    Expected: App navigates to Root/genre_d/'s (empty) listing; song_a.mp3
+    continues playing uninterrupted (still advancing, not reset to 0:00 or
+    stopped).
+---
+### PLAYER_TC-062: Long-pressing a favorite removes it from the list
+**Story:** JWP-46
+**Jira Issue ID:** JWP-46
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_d/
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_d" to favorite it, then open
+    the favorites list and confirm "genre_d (device_farm_extra_data)" is
+    present.
+ 2. Long-press the "genre_d (device_farm_extra_data)" entry.
+    Expected: The entry is removed; since it was the only favorite, the
+    list now shows the "Tap and hold a folder to add to favorites"
+    placeholder message.
+---

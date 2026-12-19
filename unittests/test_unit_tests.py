@@ -13,10 +13,12 @@ from unittest.mock import MagicMock, patch
 
 from config.config import load_config
 from driver.driver_wrapper import DriverWrapper
+from pages.favorites_page import FavoritesPage
 from pages.library_page import LibraryPage
 from pages.notification_permission_dialog_page import NotificationPermissionDialogPage
 from pages.settings_page import SettingsPage
 from pages.system_folder_picker_page import SystemFolderPickerPage
+from services.favorites_service import FavoritesService
 from services.library_service import LibraryService
 from services.permissions_service import PermissionsService
 from services.playback_service import PlaybackService
@@ -384,3 +386,257 @@ def test_permissions_service_allow_notifications_taps_allow():
     driver_wrapper.tap_uiautomator.assert_called_once_with(
         NotificationPermissionDialogPage.ALLOW_SELECTOR, locator="notification permission ALLOW button"
     )
+
+
+def test_playback_service_validates_elapsed_time_at_least():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "00:20"
+    library_page = LibraryPage(driver_wrapper)
+    service = PlaybackService(library_page)
+
+    service.validate_elapsed_time_at_least(15)  # should not raise
+
+
+def test_playback_service_validation_fails_when_elapsed_time_below_minimum():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "00:10"
+    library_page = LibraryPage(driver_wrapper)
+    service = PlaybackService(library_page)
+
+    try:
+        service.validate_elapsed_time_at_least(15)
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_driver_wrapper_count_present_counts_matching_elements():
+    driver_wrapper = MagicMock()
+    driver_wrapper.driver.find_elements.return_value = [MagicMock(), MagicMock()]
+
+    assert DriverWrapper.count_present(driver_wrapper, "favorite_genre_d") == 2
+
+
+def test_driver_wrapper_count_present_returns_zero_when_absent():
+    driver_wrapper = MagicMock()
+    driver_wrapper.driver.find_elements.return_value = []
+
+    assert DriverWrapper.count_present(driver_wrapper, "favorite_genre_d") == 0
+
+
+def test_library_page_open_favorites_taps_icon():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+
+    library_page.open_favorites()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.FAVORITES_ICON)
+
+
+def test_library_page_long_press_folder_holds_folder_tag():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+
+    library_page.long_press_folder("genre_d", hold_seconds=1.5)
+
+    driver_wrapper.press_and_hold.assert_called_once_with("folder_genre_d", 1.5)
+
+
+def test_favorites_page_tap_favorite_taps_favorite_tag():
+    driver_wrapper = MagicMock()
+    favorites_page = FavoritesPage(driver_wrapper)
+
+    favorites_page.tap_favorite("genre_d")
+
+    driver_wrapper.tap.assert_called_once_with("favorite_genre_d")
+
+
+def test_favorites_page_long_press_favorite_holds_favorite_tag():
+    driver_wrapper = MagicMock()
+    favorites_page = FavoritesPage(driver_wrapper)
+
+    favorites_page.long_press_favorite("genre_d", hold_seconds=1.5)
+
+    driver_wrapper.press_and_hold.assert_called_once_with("favorite_genre_d", 1.5)
+
+
+def test_favorites_service_favorite_folder_long_presses_library_folder():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.favorite_folder("genre_d")
+
+    driver_wrapper.press_and_hold.assert_called_once_with("folder_genre_d", 1.0)
+
+
+def test_favorites_service_open_favorites_taps_icon():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.open_favorites()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.FAVORITES_ICON)
+
+
+def test_favorites_service_select_favorite_taps_favorite_row():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.select_favorite("genre_d")
+
+    driver_wrapper.tap.assert_called_once_with("favorite_genre_d")
+
+
+def test_favorites_service_remove_favorite_long_presses_row():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.remove_favorite("genre_d")
+
+    driver_wrapper.press_and_hold.assert_called_once_with("favorite_genre_d", 1.0)
+
+
+def test_favorites_service_validates_favorite_present():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    driver_wrapper.find_by.return_value.text = "genre_d (device_farm_extra_data)"
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.validate_favorite_present("genre_d", "device_farm_extra_data")  # should not raise
+
+
+def test_favorites_service_validation_fails_when_favorite_missing():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_favorite_present("genre_d", "device_farm_extra_data")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_favorites_service_validation_fails_when_label_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    driver_wrapper.find_by.return_value.text = "genre_d (wrong_parent)"
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_favorite_present("genre_d", "device_farm_extra_data")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_favorites_service_validates_favorite_absent():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.validate_favorite_absent("genre_d")  # should not raise
+
+
+def test_favorites_service_validation_fails_when_favorite_still_present():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_favorite_absent("genre_d")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_favorites_service_validates_favorite_count():
+    driver_wrapper = MagicMock()
+    driver_wrapper.count_present.return_value = 1
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.validate_favorite_count("genre_d", 1)  # should not raise
+
+
+def test_favorites_service_validation_fails_when_count_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.count_present.return_value = 2
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_favorite_count("genre_d", 1)
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_favorites_service_validates_empty_message_shown():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "Tap and hold a folder to add to favorites"
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.validate_empty_favorites_message_shown()  # should not raise
+
+
+def test_favorites_service_validation_fails_when_empty_message_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "No favorites"
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_empty_favorites_message_shown()
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_favorites_service_validates_order_sorted_by_position():
+    driver_wrapper = MagicMock()
+    positions = {"favorite_genre_d": 100, "favorite_genre_e": 300}
+    driver_wrapper.find_by.side_effect = lambda tag: MagicMock(location={"y": positions[tag]})
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    service.validate_favorites_order(["genre_d", "genre_e"])  # should not raise
+
+
+def test_favorites_service_validation_fails_when_order_mismatched():
+    driver_wrapper = MagicMock()
+    positions = {"favorite_genre_d": 300, "favorite_genre_e": 100}
+    driver_wrapper.find_by.side_effect = lambda tag: MagicMock(location={"y": positions[tag]})
+    library_page = LibraryPage(driver_wrapper)
+    favorites_page = FavoritesPage(driver_wrapper)
+    service = FavoritesService(library_page, favorites_page)
+
+    try:
+        service.validate_favorites_order(["genre_d", "genre_e"])
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass

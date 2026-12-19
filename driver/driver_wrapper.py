@@ -71,6 +71,12 @@ class DriverWrapper:
         except Exception:
             return False
 
+    def count_present(self, test_tag: str) -> int:
+        """Counts how many elements currently match test_tag - for asserting
+        "exactly one"/"none" where is_present's single boolean isn't enough,
+        e.g. confirming a list has no duplicate row for the same item."""
+        return len(self.driver.find_elements(AppiumBy.ANDROID_UIAUTOMATOR, _resource_id_selector(test_tag)))
+
     def tap(self, test_tag: str) -> None:
         self.find_by(test_tag).click()
 

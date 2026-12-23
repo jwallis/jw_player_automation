@@ -83,8 +83,17 @@ class LibraryPage(BasePage):
     def get_now_playing_text(self) -> str:
         return self.driver_wrapper.find_by(self.NOW_PLAYING_TEXT).text
 
+    def click_now_playing_text(self) -> None:
+        self.driver_wrapper.tap(self.NOW_PLAYING_TEXT)
+
     def get_empty_library_message(self) -> str:
         return self.driver_wrapper.find_by(self.EMPTY_LIBRARY_MESSAGE).text
 
     def get_elapsed_time_text(self) -> str:
         return self.driver_wrapper.find_by(self.ELAPSED_TIME_TEXT).text
+
+    def get_back_row_text(self) -> str:
+        return self.driver_wrapper.find_by(self.BACK_ROW).text
+
+    def is_file_highlighted(self, song_name: str) -> bool:
+        return self.driver_wrapper.is_selected(self.file_tag(song_name))

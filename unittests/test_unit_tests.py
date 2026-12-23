@@ -886,3 +886,141 @@ def test_queue_service_validation_fails_when_empty_queue_message_mismatched():
         assert False, "expected ValidationError"
     except ValidationError:
         pass
+
+
+def test_driver_wrapper_is_selected_reads_selected_attribute():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.get_attribute.return_value = "true"
+
+    assert DriverWrapper.is_selected(driver_wrapper, "file_song_a") is True
+    driver_wrapper.find_by.return_value.get_attribute.assert_called_once_with("selected")
+
+
+def test_driver_wrapper_is_selected_false_when_attribute_not_true():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.get_attribute.return_value = "false"
+
+    assert DriverWrapper.is_selected(driver_wrapper, "file_song_a") is False
+
+
+def test_library_page_click_now_playing_text_taps_tag():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+
+    library_page.click_now_playing_text()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.NOW_PLAYING_TEXT)
+
+
+def test_library_page_get_back_row_text_reads_text():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "artist_a"
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.get_back_row_text() == "artist_a"
+    driver_wrapper.find_by.assert_called_once_with(LibraryPage.BACK_ROW)
+
+
+def test_library_page_is_file_highlighted_checks_selected_attribute():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_selected.return_value = True
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.is_file_highlighted("song_a") is True
+    driver_wrapper.is_selected.assert_called_once_with("file_song_a")
+
+
+def test_queue_page_click_queued_song_taps_queued_song_tag():
+    driver_wrapper = MagicMock()
+    queue_page = QueuePage(driver_wrapper)
+
+    queue_page.click_queued_song("song_a")
+
+    driver_wrapper.tap.assert_called_once_with("queued_song_song_a")
+
+
+def test_library_service_validates_current_folder():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "artist_a"
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    service.validate_current_folder_is("artist_a")  # should not raise
+
+
+def test_library_service_validation_fails_when_current_folder_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "genre_c"
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    try:
+        service.validate_current_folder_is("artist_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_library_service_validates_song_is_highlighted():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_selected.return_value = True
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    service.validate_song_is_highlighted("song_a")  # should not raise
+
+
+def test_library_service_validation_fails_when_song_not_highlighted():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_selected.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    try:
+        service.validate_song_is_highlighted("song_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_library_service_validates_song_is_not_highlighted():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_selected.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    service.validate_song_is_not_highlighted("song_a")  # should not raise
+
+
+def test_library_service_validation_fails_when_song_unexpectedly_highlighted():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_selected.return_value = True
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    try:
+        service.validate_song_is_not_highlighted("song_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_playback_service_jump_to_current_track_folder_taps_now_playing_text():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    service = PlaybackService(library_page)
+
+    service.jump_to_current_track_folder()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.NOW_PLAYING_TEXT)
+
+
+def test_queue_service_open_queued_song_taps_queued_song_row():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.open_queued_song("song_a")
+
+    driver_wrapper.tap.assert_called_once_with("queued_song_song_a")

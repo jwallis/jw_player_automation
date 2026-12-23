@@ -34,3 +34,6 @@ class QueuePage(BasePage):
 
     def long_press_queued_song(self, song_name: str, hold_seconds: float = 1.0) -> None:
         self.driver_wrapper.press_and_hold(self.queued_song_tag(song_name), hold_seconds)
+
+    def click_queued_song(self, song_name: str) -> None:
+        self.driver_wrapper.tap(self.queued_song_tag(song_name))

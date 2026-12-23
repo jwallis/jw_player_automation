@@ -86,3 +86,23 @@ def test_PLAYER_TC_073_long_pressing_queued_song_removes_it_from_list(driver_wra
 
     service.validate_queued_song_absent(FIRST_SONG_NAME)
     service.validate_queued_song_present(SECOND_SONG_NAME, MULTI_SONG_FOLDER)
+
+
+def test_PLAYER_TC_075_tapping_queued_song_navigates_to_its_folder_and_highlights_it(driver_wrapper: DriverWrapper):
+    library_page = _select_root_folder(driver_wrapper)
+    library_page.driver_wrapper.tap(LibraryPage.folder_tag(MULTI_SONG_FOLDER_PARENT))
+    library_page.driver_wrapper.tap(LibraryPage.folder_tag(MULTI_SONG_FOLDER))
+
+    queue_page = QueuePage(driver_wrapper)
+    queue_service = QueueService(library_page, queue_page)
+    library_service = LibraryService(library_page)
+
+    queue_service.queue_song(SECOND_SONG_NAME)
+    library_service.go_up_one_folder()
+    library_service.go_up_one_folder()
+
+    queue_service.open_queue()
+    queue_service.open_queued_song(SECOND_SONG_NAME)
+
+    library_service.validate_current_folder_is(MULTI_SONG_FOLDER)
+    library_service.validate_song_is_highlighted(SECOND_SONG_NAME)

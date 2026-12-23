@@ -54,3 +54,16 @@ class LibraryService:
                 f"Expected queue icon to sit close to the favorites icon (gap < icon width "
                 f"{icon_width}px), but the gap was {gap}px"
             )
+
+    def validate_current_folder_is(self, folder_name: str) -> None:
+        actual = self.library_page.get_back_row_text()
+        if actual != folder_name:
+            raise ValidationError(f"Expected current folder header to read {folder_name!r}, but got {actual!r}")
+
+    def validate_song_is_highlighted(self, song_name: str) -> None:
+        if not self.library_page.is_file_highlighted(song_name):
+            raise ValidationError(f"Expected {song_name!r} row to be highlighted, but it was not")
+
+    def validate_song_is_not_highlighted(self, song_name: str) -> None:
+        if self.library_page.is_file_highlighted(song_name):
+            raise ValidationError(f"Expected {song_name!r} row not to be highlighted, but it was")

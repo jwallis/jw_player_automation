@@ -71,6 +71,9 @@ class DriverWrapper:
         except Exception:
             return False
 
+    def is_selected(self, test_tag: str) -> bool:
+        return self.find_by(test_tag).get_attribute("selected") == "true"
+
     def count_present(self, test_tag: str) -> int:
         """Counts how many elements currently match test_tag - for asserting
         "exactly one"/"none" where is_present's single boolean isn't enough,

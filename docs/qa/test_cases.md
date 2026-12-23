@@ -610,6 +610,22 @@ TC IDs below reference files from this tree by name.
     Expected: The elapsed time text switches format from "MM:SS / MM:SS"
     to "H:MM:SS / H:MM:SS" (e.g. "1:00:05 / 1:05:00") for both the elapsed
     and total components together.
+---
+### PLAYER_TC-074: Tapping the mini player's title navigates to the current track's folder and highlights it
+**Story:** JWP-50
+**Jira Issue ID:** JWP-50
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/ (song_a.mp3, song_b.mp3)
+**Steps:**
+ 1. Play song_b.mp3 (Root/genre_c/artist_a/song_b.mp3), then navigate back up to Root/ so
+    the main screen is no longer showing artist_a/'s contents.
+ 2. Tap the mini player's title/artist text.
+    Expected: Main screen navigates to Root/genre_c/artist_a/ and song_b.mp3's row is
+    highlighted (inverted/highlighted colors, same mechanism as PLAYER_TC-011).
+ 3. Tap song_a.mp3's row to start playing it instead.
+    Expected: song_a.mp3 is now playing and its row is highlighted instead; song_b.mp3's
+    row is no longer highlighted (the highlight follows the newly-played track).
 
 ## Epic: White Noise
 
@@ -1135,4 +1151,17 @@ TC IDs below reference files from this tree by name.
  2. Long-press the "song_a (artist_a)" entry.
     Expected: "song_a (artist_a)" is removed from the list; "song_b
     (artist_a)" remains present.
+---
+### PLAYER_TC-075: Tapping a queued song navigates to its folder, highlights it, and returns to the main screen
+**Story:** JWP-50
+**Jira Issue ID:** JWP-50
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/ (song_a.mp3, song_b.mp3)
+**Steps:**
+ 1. Navigate to Root/genre_c/artist_a/ and long-press "song_b" to add it to the queue, then
+    navigate back up to Root/ and tap the queue icon.
+ 2. Tap the "song_b (artist_a)" entry in the queue list.
+    Expected: The queue screen closes, returning to the main screen; the main screen now
+    shows Root/genre_c/artist_a/'s contents with song_b.mp3's row highlighted.
 ---

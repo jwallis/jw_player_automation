@@ -49,6 +49,9 @@ class PlaybackService:
     def skip_song(self) -> None:
         self.library_page.driver_wrapper.tap(LibraryPage.NEXT_BUTTON)
 
+    def jump_to_current_track_folder(self) -> None:
+        self.library_page.click_now_playing_text()
+
     def restart_song(self) -> None:
         # Restarts the current track from 0:00 if more than 3s have
         # elapsed, otherwise jumps to the previous track - see

@@ -28,6 +28,9 @@ class QueueService:
     def remove_queued_song(self, song_name: str) -> None:
         self.queue_page.long_press_queued_song(song_name)
 
+    def open_queued_song(self, song_name: str) -> None:
+        self.queue_page.click_queued_song(song_name)
+
     def validate_queued_song_present(self, song_name: str, parent_folder_name: str) -> None:
         expected_label = f"{song_name} ({parent_folder_name})"
         if not self.queue_page.is_queued_song_present(song_name):

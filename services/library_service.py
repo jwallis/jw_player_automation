@@ -27,3 +27,16 @@ class LibraryService:
             raise ValidationError(
                 f"Expected empty-library message {EMPTY_LIBRARY_MESSAGE!r}, but got {actual!r}"
             )
+
+    def validate_favorites_icon_close_to_settings_icon(self) -> None:
+        """Validates the favorites icon sits close to the settings icon - the
+        gap between them is smaller than the favorites icon's own width -
+        rather than an absolute pixel threshold, so this holds regardless of
+        device resolution/density."""
+        gap = self.library_page.get_settings_icon_left_edge() - self.library_page.get_favorites_icon_right_edge()
+        icon_width = self.library_page.get_favorites_icon_width()
+        if gap >= icon_width:
+            raise ValidationError(
+                f"Expected favorites icon to sit close to the settings icon (gap < icon width "
+                f"{icon_width}px), but the gap was {gap}px"
+            )

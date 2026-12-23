@@ -969,3 +969,50 @@ TC IDs below reference files from this tree by name.
     list now shows the "Tap and hold a folder to add to favorites"
     placeholder message.
 ---
+### PLAYER_TC-063: Favorites icon renders as a filled, rounded-point star
+**Story:** JWP-47
+**Jira Issue ID:** JWP-47
+**Priority:** Low
+**Automatable (Appium):** No (the icon's own testTag is unchanged between the
+                       old outlined-star asset and the new filled/rounded
+                       one, so there is no testTag/resource-id distinguishing
+                       them - confirming which drawable asset is actually
+                       rendered needs visual/screenshot comparison, not a
+                       standard element assertion, same reasoning as the
+                       dark-theme case above)
+**Test Data:** None
+**Steps:**
+ 1. Visually inspect the favorites icon in the top-right corner of the
+    main screen.
+    Expected: Icon is a solid (filled) star with rounded points, not the
+    previous thin-outline star.
+---
+### PLAYER_TC-064: Favorites icon sits close to the settings gear icon
+**Story:** JWP-47
+**Jira Issue ID:** JWP-47
+**Priority:** Low
+**Automatable (Appium):** Yes
+**Test Data:** None
+**Steps:**
+ 1. On the main screen, compare the horizontal gap between the favorites
+    icon and the settings icon against the favorites icon's own width.
+    Expected: The gap is smaller than the icon's width (icons sit close
+    together), rather than a full icon-width or more apart.
+---
+### PLAYER_TC-065: Every favorites list entry shows a folder icon next to its label
+**Story:** JWP-47
+**Jira Issue ID:** JWP-47
+**Priority:** Low
+**Automatable (Appium):** No (the folder icon is purely decorative -
+                       contentDescription is explicitly null and it carries
+                       no testTag/resource-id of its own - so it cannot be
+                       targeted under this project's testTag-only locator
+                       strategy; per CLAUDE.md, contentDescription is never
+                       used as a locator)
+**Test Data:** Root/genre_d/
+**Steps:**
+ 1. Navigate to Root/ and long-press "genre_d" to favorite it, then open
+    the favorites list.
+    Expected: A folder icon is visible to the left of the "genre_d
+    (device_farm_extra_data)" label.
+---

@@ -69,6 +69,13 @@ def test_PLAYER_TC_056_favorites_icon_opens_favorites_list(driver_wrapper: Drive
     service.validate_favorite_present(EMPTY_FOLDER_A, ROOT_DISPLAY_NAME)
 
 
+def test_PLAYER_TC_064_favorites_icon_sits_close_to_settings_icon(driver_wrapper: DriverWrapper):
+    library_page = LibraryPage(driver_wrapper)
+    library_service = LibraryService(library_page)
+
+    library_service.validate_favorites_icon_close_to_settings_icon()
+
+
 def test_PLAYER_TC_057_empty_favorites_list_shows_placeholder_message(driver_wrapper: DriverWrapper):
     library_page = LibraryPage(driver_wrapper)
     favorites_page = FavoritesPage(driver_wrapper)

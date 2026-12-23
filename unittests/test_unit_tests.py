@@ -433,6 +433,54 @@ def test_library_page_open_favorites_taps_icon():
     driver_wrapper.tap.assert_called_once_with(LibraryPage.FAVORITES_ICON)
 
 
+def test_library_page_get_favorites_icon_right_edge_adds_location_and_width():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value = MagicMock(location={"x": 100}, size={"width": 24})
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.get_favorites_icon_right_edge() == 124
+    driver_wrapper.find_by.assert_called_once_with(LibraryPage.FAVORITES_ICON)
+
+
+def test_library_page_get_settings_icon_left_edge_reads_location():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value = MagicMock(location={"x": 150})
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.get_settings_icon_left_edge() == 150
+    driver_wrapper.find_by.assert_called_once_with(LibraryPage.SETTINGS_ICON)
+
+
+def test_library_service_validates_favorites_icon_close_to_settings_icon():
+    driver_wrapper = MagicMock()
+    edges = {
+        LibraryPage.FAVORITES_ICON: MagicMock(location={"x": 100}, size={"width": 24}),
+        LibraryPage.SETTINGS_ICON: MagicMock(location={"x": 130}, size={"width": 24}),
+    }
+    driver_wrapper.find_by.side_effect = lambda tag: edges[tag]
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    service.validate_favorites_icon_close_to_settings_icon()  # gap of 6px < 24px icon width
+
+
+def test_library_service_validation_fails_when_favorites_icon_not_close():
+    driver_wrapper = MagicMock()
+    edges = {
+        LibraryPage.FAVORITES_ICON: MagicMock(location={"x": 100}, size={"width": 24}),
+        LibraryPage.SETTINGS_ICON: MagicMock(location={"x": 200}, size={"width": 24}),
+    }
+    driver_wrapper.find_by.side_effect = lambda tag: edges[tag]
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    try:
+        service.validate_favorites_icon_close_to_settings_icon()
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
 def test_library_page_long_press_folder_holds_folder_tag():
     driver_wrapper = MagicMock()
     library_page = LibraryPage(driver_wrapper)

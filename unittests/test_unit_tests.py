@@ -16,12 +16,14 @@ from driver.driver_wrapper import DriverWrapper
 from pages.favorites_page import FavoritesPage
 from pages.library_page import LibraryPage
 from pages.notification_permission_dialog_page import NotificationPermissionDialogPage
+from pages.queue_page import QueuePage
 from pages.settings_page import SettingsPage
 from pages.system_folder_picker_page import SystemFolderPickerPage
 from services.favorites_service import FavoritesService
 from services.library_service import LibraryService
 from services.permissions_service import PermissionsService
 from services.playback_service import PlaybackService
+from services.queue_service import QueueService
 from services.settings_service import SettingsService
 from exceptions.automation_errors import ValidationError
 from utils.app_util import AppUtil
@@ -685,6 +687,202 @@ def test_favorites_service_validation_fails_when_order_mismatched():
 
     try:
         service.validate_favorites_order(["genre_d", "genre_e"])
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_library_page_open_queue_taps_icon():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+
+    library_page.open_queue()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.QUEUE_ICON)
+
+
+def test_library_page_get_queue_icon_right_edge_adds_location_and_width():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value = MagicMock(location={"x": 50}, size={"width": 24})
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.get_queue_icon_right_edge() == 74
+    driver_wrapper.find_by.assert_called_once_with(LibraryPage.QUEUE_ICON)
+
+
+def test_library_page_get_favorites_icon_left_edge_reads_location():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value = MagicMock(location={"x": 100})
+    library_page = LibraryPage(driver_wrapper)
+
+    assert library_page.get_favorites_icon_left_edge() == 100
+    driver_wrapper.find_by.assert_called_once_with(LibraryPage.FAVORITES_ICON)
+
+
+def test_library_page_long_press_file_holds_file_tag():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+
+    library_page.long_press_file("song_a", hold_seconds=1.5)
+
+    driver_wrapper.press_and_hold.assert_called_once_with("file_song_a", 1.5)
+
+
+def test_library_service_validates_queue_icon_close_to_favorites_icon():
+    driver_wrapper = MagicMock()
+    edges = {
+        LibraryPage.QUEUE_ICON: MagicMock(location={"x": 70}, size={"width": 24}),
+        LibraryPage.FAVORITES_ICON: MagicMock(location={"x": 100}, size={"width": 24}),
+    }
+    driver_wrapper.find_by.side_effect = lambda tag: edges[tag]
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    service.validate_queue_icon_close_to_favorites_icon()  # gap of 6px < 24px icon width
+
+
+def test_library_service_validation_fails_when_queue_icon_not_close():
+    driver_wrapper = MagicMock()
+    edges = {
+        LibraryPage.QUEUE_ICON: MagicMock(location={"x": 70}, size={"width": 24}),
+        LibraryPage.FAVORITES_ICON: MagicMock(location={"x": 200}, size={"width": 24}),
+    }
+    driver_wrapper.find_by.side_effect = lambda tag: edges[tag]
+    library_page = LibraryPage(driver_wrapper)
+    service = LibraryService(library_page)
+
+    try:
+        service.validate_queue_icon_close_to_favorites_icon()
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_queue_page_long_press_queued_song_holds_queued_song_tag():
+    driver_wrapper = MagicMock()
+    queue_page = QueuePage(driver_wrapper)
+
+    queue_page.long_press_queued_song("song_a", hold_seconds=1.5)
+
+    driver_wrapper.press_and_hold.assert_called_once_with("queued_song_song_a", 1.5)
+
+
+def test_queue_service_queue_song_long_presses_library_file():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.queue_song("song_a")
+
+    driver_wrapper.press_and_hold.assert_called_once_with("file_song_a", 1.0)
+
+
+def test_queue_service_open_queue_taps_icon():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.open_queue()
+
+    driver_wrapper.tap.assert_called_once_with(LibraryPage.QUEUE_ICON)
+
+
+def test_queue_service_remove_queued_song_long_presses_row():
+    driver_wrapper = MagicMock()
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.remove_queued_song("song_a")
+
+    driver_wrapper.press_and_hold.assert_called_once_with("queued_song_song_a", 1.0)
+
+
+def test_queue_service_validates_queued_song_present():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    driver_wrapper.find_by.return_value.text = "song_a (artist_a)"
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.validate_queued_song_present("song_a", "artist_a")  # should not raise
+
+
+def test_queue_service_validation_fails_when_queued_song_missing():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    try:
+        service.validate_queued_song_present("song_a", "artist_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_queue_service_validation_fails_when_queued_song_label_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    driver_wrapper.find_by.return_value.text = "song_a (wrong_parent)"
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    try:
+        service.validate_queued_song_present("song_a", "artist_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_queue_service_validates_queued_song_absent():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = False
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.validate_queued_song_absent("song_a")  # should not raise
+
+
+def test_queue_service_validation_fails_when_queued_song_still_present():
+    driver_wrapper = MagicMock()
+    driver_wrapper.is_present.return_value = True
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    try:
+        service.validate_queued_song_absent("song_a")
+        assert False, "expected ValidationError"
+    except ValidationError:
+        pass
+
+
+def test_queue_service_validates_empty_queue_message_shown():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "Tap and hold a song to add it to the queue"
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    service.validate_empty_queue_message_shown()  # should not raise
+
+
+def test_queue_service_validation_fails_when_empty_queue_message_mismatched():
+    driver_wrapper = MagicMock()
+    driver_wrapper.find_by.return_value.text = "No queued songs"
+    library_page = LibraryPage(driver_wrapper)
+    queue_page = QueuePage(driver_wrapper)
+    service = QueueService(library_page, queue_page)
+
+    try:
+        service.validate_empty_queue_message_shown()
         assert False, "expected ValidationError"
     except ValidationError:
         pass

@@ -1047,3 +1047,92 @@ TC IDs below reference files from this tree by name.
     Expected: A folder icon is visible to the left of the "genre_d
     (device_farm_extra_data)" label.
 ---
+
+## Epic: Queue
+
+---
+### PLAYER_TC-068: Queue icon sits close to the favorites icon
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** Low
+**Automatable (Appium):** Yes
+**Test Data:** None
+**Steps:**
+ 1. On the main screen, compare the horizontal gap between the queue icon
+    and the favorites icon against the queue icon's own width.
+    Expected: The gap is smaller than the icon's width (icons sit close
+    together), rather than a full icon-width or more apart.
+---
+### PLAYER_TC-069: Queue icon renders as a dog-eared "document" icon
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** Low
+**Automatable (Appium):** No (the icon's own testTag doesn't distinguish
+                       which drawable asset is rendered - confirming it
+                       looks like a dog-eared sheet of paper needs visual/
+                       screenshot comparison, not a standard element
+                       assertion, same reasoning as PLAYER_TC-063 above)
+**Test Data:** None
+**Steps:**
+ 1. Visually inspect the queue icon in the top-right corner of the main
+    screen, to the left of the favorites icon.
+    Expected: Icon is a sheet-of-paper "document" icon with a dog-eared
+    (folded) corner.
+---
+### PLAYER_TC-070: Tapping the queue icon opens the queue screen, showing queued songs as "<title> (<folder>)"
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/song_a.mp3
+**Steps:**
+ 1. Navigate to Root/genre_c/artist_a/ and long-press "song_a" to add it to
+    the queue.
+ 2. Tap the queue icon.
+    Expected: The queue screen opens and shows "song_a (artist_a)" - the
+    song's title followed by its containing folder's name in parentheses.
+---
+### PLAYER_TC-071: Empty queue list shows the "tap and hold" placeholder message
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** Medium
+**Automatable (Appium):** Yes
+**Test Data:** Fresh app install / cleared app data (nothing queued yet)
+**Steps:**
+ 1. Tap the queue icon with nothing queued.
+    Expected: Screen shows the text "Tap and hold a song to add it to the
+    queue" instead of a list.
+---
+### PLAYER_TC-072: Every queued song shows a music-note icon next to its label
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** Low
+**Automatable (Appium):** No (the music-note icon is purely decorative -
+                       contentDescription is explicitly null and it carries
+                       no testTag/resource-id of its own - so it cannot be
+                       targeted under this project's testTag-only locator
+                       strategy; per CLAUDE.md, contentDescription is never
+                       used as a locator, same reasoning as PLAYER_TC-065
+                       above)
+**Test Data:** Root/genre_c/artist_a/song_a.mp3
+**Steps:**
+ 1. Navigate to Root/genre_c/artist_a/ and long-press "song_a" to add it to
+    the queue, then tap the queue icon.
+    Expected: A music-note icon is visible to the left of the "song_a
+    (artist_a)" label.
+---
+### PLAYER_TC-073: Long-pressing a queued song removes it from the queue list
+**Story:** JWP-49
+**Jira Issue ID:** JWP-49
+**Priority:** High
+**Automatable (Appium):** Yes
+**Test Data:** Root/genre_c/artist_a/ (song_a.mp3, song_b.mp3)
+**Steps:**
+ 1. Navigate to Root/genre_c/artist_a/ and long-press "song_a", then
+    long-press "song_b" to queue both, then tap the queue icon.
+    Expected: Queue screen shows both "song_a (artist_a)" and "song_b
+    (artist_a)".
+ 2. Long-press the "song_a (artist_a)" entry.
+    Expected: "song_a (artist_a)" is removed from the list; "song_b
+    (artist_a)" remains present.
+---

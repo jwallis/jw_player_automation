@@ -40,3 +40,17 @@ class LibraryService:
                 f"Expected favorites icon to sit close to the settings icon (gap < icon width "
                 f"{icon_width}px), but the gap was {gap}px"
             )
+
+    def validate_queue_icon_close_to_favorites_icon(self) -> None:
+        """Validates the queue icon sits close to the favorites icon - the
+        gap between them is smaller than the queue icon's own width - rather
+        than an absolute pixel threshold, so this holds regardless of device
+        resolution/density, same reasoning as validate_favorites_icon_close_
+        to_settings_icon above."""
+        gap = self.library_page.get_favorites_icon_left_edge() - self.library_page.get_queue_icon_right_edge()
+        icon_width = self.library_page.get_queue_icon_width()
+        if gap >= icon_width:
+            raise ValidationError(
+                f"Expected queue icon to sit close to the favorites icon (gap < icon width "
+                f"{icon_width}px), but the gap was {gap}px"
+            )

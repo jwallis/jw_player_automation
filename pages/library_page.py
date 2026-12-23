@@ -16,6 +16,7 @@ from pages.base_page import BasePage
 class LibraryPage(BasePage):
     SETTINGS_ICON = "settings_icon"
     FAVORITES_ICON = "favorites_icon"
+    QUEUE_ICON = "queue_icon"
     NOW_PLAYING_TEXT = "now_playing_text"
     ELAPSED_TIME_TEXT = "elapsed_time_text"
     SEEK_BAR = "seek_bar"
@@ -44,18 +45,34 @@ class LibraryPage(BasePage):
     def open_favorites(self) -> None:
         self.driver_wrapper.tap(self.FAVORITES_ICON)
 
+    def open_queue(self) -> None:
+        self.driver_wrapper.tap(self.QUEUE_ICON)
+
     def get_favorites_icon_right_edge(self) -> int:
         element = self.driver_wrapper.find_by(self.FAVORITES_ICON)
         return element.location["x"] + element.size["width"]
 
+    def get_favorites_icon_left_edge(self) -> int:
+        return self.driver_wrapper.find_by(self.FAVORITES_ICON).location["x"]
+
     def get_favorites_icon_width(self) -> int:
         return self.driver_wrapper.find_by(self.FAVORITES_ICON).size["width"]
+
+    def get_queue_icon_right_edge(self) -> int:
+        element = self.driver_wrapper.find_by(self.QUEUE_ICON)
+        return element.location["x"] + element.size["width"]
+
+    def get_queue_icon_width(self) -> int:
+        return self.driver_wrapper.find_by(self.QUEUE_ICON).size["width"]
 
     def get_settings_icon_left_edge(self) -> int:
         return self.driver_wrapper.find_by(self.SETTINGS_ICON).location["x"]
 
     def long_press_folder(self, folder_name: str, hold_seconds: float = 1.0) -> None:
         self.driver_wrapper.press_and_hold(self.folder_tag(folder_name), hold_seconds)
+
+    def long_press_file(self, song_name: str, hold_seconds: float = 1.0) -> None:
+        self.driver_wrapper.press_and_hold(self.file_tag(song_name), hold_seconds)
 
     def tap_seek_bar_at_fraction(self, fraction: float) -> None:
         self.driver_wrapper.tap_horizontal_fraction(self.SEEK_BAR, fraction)

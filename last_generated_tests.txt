@@ -1,1 +1,0 @@
-tests/test_favorites_scenarios.py::test_PLAYER_TC_064_favorites_icon_sits_close_to_settings_icon

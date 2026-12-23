@@ -712,6 +712,37 @@ TC IDs below reference files from this tree by name.
     Expected: All screens use a dark background with light text/icons;
     status bar and navigation bar are styled dark to match.
 ---
+### PLAYER_TC-066: Splash screen shows the app version below the title, at 2/3 its font size
+**Story:** JWP-48
+**Jira Issue ID:** JWP-48
+**Priority:** Low
+**Automatable (Appium):** No (the new version text has no testTag/resource-id
+                       of its own, so it cannot be targeted under this
+                       project's testTag-only locator strategy; confirming
+                       the 2/3 relative font size also needs visual
+                       comparison, not a standard element assertion, same
+                       reasoning as PLAYER_TC-035 and PLAYER_TC-063 above)
+**Test Data:** None
+**Steps:**
+ 1. Launch the app and immediately capture the screen (within the 1.5s
+    splash window, per PLAYER_TC-034).
+    Expected: Below the "jw player" text, "v0.9" is visible in the same
+    rainbow-gradient bold style, at roughly 2/3 the font size of "jw player".
+---
+### PLAYER_TC-067: Settings screen shows the app version, centered, at the bottom
+**Story:** JWP-48
+**Jira Issue ID:** JWP-48
+**Priority:** Low
+**Automatable (Appium):** No (the new version text has no testTag/resource-id
+                       of its own, so it cannot be targeted under this
+                       project's testTag-only locator strategy, same
+                       reasoning as PLAYER_TC-066 above)
+**Test Data:** None
+**Steps:**
+ 1. Open Settings and look at the bottom of the screen.
+    Expected: "v0.9" is visible, centered horizontally, below the root
+    folder button and anchored to the bottom of the screen.
+---
 
 ## Epic: Accessibility
 
